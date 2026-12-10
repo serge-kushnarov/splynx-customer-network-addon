@@ -1,0 +1,277 @@
+{% autoescape 'html' %}
+{% set badge = {'up': 'label-success', 'down': 'label-danger', 'stale': 'label-warning', 'unknown': 'label-default', 'off': 'label-default', 'none': 'label-default'} %}
+{% macro acct(n, id) %}{% if id != n.customer.id %}<a class="label label-info" target="_top" href="/admin/customers/view?id={{ id }}" title="Sub-account: open its card">{{ n.accounts[id].login }}</a>{% endif %}{% endmacro %}
+{% import _self as m %}
+<style>
+    .cn-wrap { padding: 8px 12px; }
+    .cn-src { color: #8a8f98; font-size: 11px; display: block; }
+    .cn-scheme { font-size: 11px; }
+    .cn-note { color: #8a8f98; font-size: 12px; margin: 4px 0 12px; }
+    .cn-mono { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+    .cn-wrap h4 { margin: 18px 0 6px; font-size: 14px; }
+    .cn-toolbar { margin: 0 0 10px; }
+    .cn-panel h4 { margin-top: 0; }
+    .cn-msg { margin-top: 8px; font-size: 12px; }
+    .cn-msg .err { color: #c0392b; } .cn-msg .warn { color: #b9770e; } .cn-msg .ok { color: #1e8449; }
+    .cn-avail { min-width: 330px; }
+    .cn-status { text-align: center; vertical-align: middle !important; white-space: nowrap; }
+    .cn-status .cn-src { text-align: center; }
+    .cn-bar { display: flex; gap: 1px; height: 16px; width: 320px; }
+    .cn-bar i { flex: 1 1 0; border-radius: 1px; background: #e5e7e9; cursor: default; }
+    .cn-bar i:hover { outline: 1px solid #34495e; }
+    .cn-scale { position: relative; width: 320px; height: 16px; border-top: 1px solid #d5d8dc; margin-top: 2px; }
+    .cn-scale span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: #8a8f98; line-height: 14px; }
+    .cn-scale span::before { content: ''; position: absolute; left: 50%; top: -4px; height: 4px; border-left: 1px solid #b3b6b7; }
+    #cn-tip { position: fixed; z-index: 1000; pointer-events: none; background: #2c3e50; color: #fff; font-size: 12px; line-height: 1.4;
+        padding: 6px 8px; border-radius: 4px; max-width: 280px; box-shadow: 0 2px 6px rgba(0,0,0,.25); display: none; white-space: pre-line; }
+    .cn-bar i.s-up { background: #27ae60; } .cn-bar i.s-down { background: #c0392b; } .cn-bar i.s-partial { background: #e67e22; }
+    .cn-legend i { display: inline-block; width: 8px; height: 10px; border-radius: 1px; margin: 0 3px 0 8px; vertical-align: -1px; }
+    .cn-range a, .cn-range b { margin-left: 6px; }
+    .cn-copy { border: 0; background: none; padding: 0 2px; margin-left: 2px; color: #8a8f98; cursor: pointer; font-size: 12px; line-height: 1; }
+    .cn-copy:hover { color: #2c3e50; } .cn-copy.done { color: #27ae60; }
+    .cn-on { color: #27ae60; } .cn-off { color: #8a8f98; }
+    .cn-sess-btn { border: 1px solid #d0d5dd; background: #fff; border-radius: 3px; padding: 0 6px; margin-left: 6px; font-size: 11px; line-height: 16px; cursor: pointer; }
+    #cn-sess-modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-start; justify-content: center; z-index: 1000; padding-top: 40px; }
+    #cn-sess-modal[hidden] { display: none; }
+    #cn-sess-modal .box { background: #fff; border-radius: 6px; width: 460px; max-width: 95%; max-height: 85vh; overflow: auto; padding: 16px 20px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+    #cn-sess-modal h4 { margin: 0 0 10px; } #cn-sess-modal table { width: 100%; font-size: 12px; }
+    #cn-sess-modal td { padding: 4px 6px; border-bottom: 1px solid #eef0f3; } #cn-sess-modal td:first-child { color: #6b7280; width: 40%; }
+    #cn-sess-modal .foot { text-align: right; margin-top: 12px; }
+    .cn-line { white-space: nowrap; }
+    .cn-info { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid #8a8f98; color: #8a8f98;
+        font: italic bold 11px/14px Georgia, serif; text-align: center; cursor: pointer; margin-left: 6px; vertical-align: 1px; user-select: none; }
+    .cn-info:hover { color: #2c3e50; border-color: #2c3e50; }
+    .cn-status .label { cursor: pointer; }
+    .cn-chart-btn { border: 1px solid #d5d8dc; background: #fff; border-radius: 3px; padding: 0 5px; font-size: 11px; color: #34495e; cursor: pointer; margin-top: 2px; }
+    .cn-chart-btn:hover, .cn-chart-btn.on { background: #ecf0f1; }
+    .cn-chart-row td { background: #fbfcfc !important; }
+    .cn-compact { width: auto !important; min-width: 0; }
+    .cn-compact td, .cn-compact th { padding: 5px 10px !important; white-space: nowrap; }
+    .cn-pen { border: 0; background: none; color: #8a8f98; cursor: pointer; padding: 0 3px; font-size: 12px; }
+    .cn-pen:hover { color: #2c3e50; }
+    .cn-title-edit input { width: 220px; display: inline-block; height: 24px; padding: 2px 6px; font-size: 12px; }
+    .cn-title-edit .btn { padding: 1px 8px; font-size: 12px; }
+    .cn-chart svg { width: 100%; max-width: 980px; height: 160px; display: block; }
+</style>
+{% set stateLabel = {'up': 'Good: every ping answered', 'down': 'Down: no ping answered', 'partial': 'Unstable: some pings lost', 'none': 'No data: not pinged in this period'} %}
+{% macro bar(h, stateLabel, ticks) %}
+    {% if h %}
+        <div class="cn-bar">{% for s in h.slots %}<i class="s-{{ s.state }}" data-tip="{{ s.from|date('d.m H:i') }} – {{ s.to|date('H:i') }}&#10;{{ stateLabel[s.state] }}{% if s.up + s.down %}&#10;{{ s.up }} of {{ s.up + s.down }} checks good{% endif %}"></i>{% endfor %}</div>
+        {% if ticks %}<div class="cn-scale">{% for t in ticks %}<span style="left: {{ t.pct }}%">{{ t.label }}</span>{% endfor %}</div>{% endif %}
+        <span class="cn-src">{% if h.pct is not null %}{{ h.pct }}% of checks good{% if h.lastDown %} · last down {{ h.lastDown|date('d.m H:i') }}{% endif %}{% else %}no checks in this period{% endif %}</span>
+    {% else %}<span class="cn-src">—</span>{% endif %}
+{% endmacro %}
+<div class="cn-wrap">
+    <p class="cn-note" id="cn-fresh" data-built="{{ builtAt }}">{% if fromCache %}Saved view from {{ builtAt|date('H:i:s') }}, checking Splynx for changes…{% else %}Read from Splynx at {{ builtAt|date('H:i:s') }}.{% endif %}</p>
+    <p class="cn-note">
+        Prototype. Built from inventory items assigned to this customer{% if n.accounts|length > 1 %} and its {{ n.accounts|length - 1 }} sub-account(s){% endif %}
+        and the Hardware devices linked to them. Add and Edit write only inventory items, Hardware devices and the device IP's IPAM row; services and billing are never changed.
+    </p>
+
+    {% if writeRefusal %}<p class="cn-note">{{ writeRefusal }}</p>{% else %}
+    <div class="cn-toolbar">
+        <button type="button" class="btn btn-primary btn-sm" id="cn-add-btn">Add device</button>
+        <button type="button" class="btn btn-default btn-sm" id="cn-paste-btn">Paste many</button>
+        <span class="cn-src" style="display:inline">Takes an item from stock (or creates one), creates the Hardware device (IP, upstream, ping), links them and books the IP in IPAM. Services and billing are not changed.</span>
+    </div>
+
+    <div class="panel panel-default cn-panel" id="cn-form" hidden>
+        <div class="panel-body">
+            <h4 id="cn-form-title">Add device</h4>
+            <div class="row">
+                <div class="col-sm-4"><label>Description</label><input class="form-control input-sm" id="f-description" maxlength="64" placeholder="Office CPE"></div>
+                <div class="col-sm-3"><label>MAC</label><input class="form-control input-sm cn-mono" id="f-mac" placeholder="AA:BB:CC:DD:EE:FF"></div>
+                <div class="col-sm-3 cn-add-only"><label>IP</label>
+                    <select class="form-control input-sm" id="f-net" title="IPAM network to pick the address from">
+                        <option value="">This customer's routed networks</option>
+                    </select>
+                    <input class="form-control input-sm cn-mono" id="f-ip" list="cn-free" placeholder="pick a free address or type" style="margin-top:4px">
+                    <datalist id="cn-free">{% for f in free %}<option value="{{ f.ip }}">{{ f.network }}</option>{% endfor %}</datalist>
+                    <span class="cn-src" id="f-ip-note" data-default="{{ free|length }} free in the routed networks. The gateway is not known to Splynx: do not pick it.">{{ free|length }} free in the routed networks. The gateway is not known to Splynx: do not pick it.</span>
+                </div>
+                <div class="col-sm-2"><label>Ping</label><div><label style="font-weight:normal"><input type="checkbox" id="f-ping" checked> monitor</label></div>
+                    <label title="The device's IP becomes a link in this table">Direct access</label>
+                    <select class="form-control input-sm" id="f-access">
+                        <option value="">— none —</option><option value="http">HTTP</option><option value="https">HTTPS</option>
+                    </select></div>
+            </div>
+            <div class="row" style="margin-top:8px">
+                <div class="col-sm-4"><label>Upstream device</label>
+                    <select class="form-control input-sm" id="f-parent">
+                        <option value="0">— none —</option>
+                        {% for u in upstream %}<option value="{{ u.id }}">{{ u.title }} ({{ u.ip }})</option>{% endfor %}
+                    </select>
+                </div>
+                {% if n.accounts|length > 1 %}
+                <div class="col-sm-3 cn-add-only"><label>Account</label>
+                    <select class="form-control input-sm" id="f-account">
+                        {% for id, a in n.accounts %}<option value="{{ id }}">{{ a.login }}{% if id == n.customer.id %} (main){% endif %}</option>{% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="col-sm-3 cn-add-only"><label>From stock</label>
+                    <select class="form-control input-sm" id="f-item">
+                        <option value="0">— new item —</option>
+                        {% for s in stock %}<option value="{{ s.id }}" data-mac="{{ s.mac }}">{{ s.label }}</option>{% endfor %}
+                    </select>
+                    <span class="cn-src">{{ stock|length }} item(s) in stock not linked to Hardware.</span>
+                </div>
+                <div class="col-sm-2 cn-add-only" id="f-product-box"><label>Product for a new item</label><input class="form-control input-sm" id="f-product" placeholder="default (settings)"></div>
+            </div>
+            <div id="cn-form-msg" class="cn-msg"></div>
+            <div style="margin-top:8px">
+                <button type="button" class="btn btn-primary btn-sm" id="cn-save">Save</button>
+                <button type="button" class="btn btn-default btn-sm" id="cn-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel panel-default cn-panel" id="cn-paste" hidden>
+        <div class="panel-body">
+            <h4>Paste many devices</h4>
+            <p class="cn-note">One device per line: <code>Description, MAC, IP, Upstream</code> (tab or comma). Upstream = the description or IP of a device already here or earlier in the paste; empty = none. Up to 50 lines.</p>
+            <textarea class="form-control cn-mono" id="cn-paste-text" rows="6" placeholder="Office CPE, 00:00:5E:00:53:20, 192.0.2.10, Main AP"></textarea>
+            <div style="margin-top:8px">
+                <button type="button" class="btn btn-default btn-sm" id="cn-check">Check</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cn-create" disabled>Create valid rows</button>
+                <button type="button" class="btn btn-default btn-sm" id="cn-paste-cancel">Close</button>
+            </div>
+            <div id="cn-paste-result"></div>
+        </div>
+    </div>
+
+    {% endif %}
+
+    {% if errors %}
+        <div class="alert alert-warning">Some data could not be read, the list may be incomplete: {{ errors|join(', ') }}</div>
+    {% endif %}
+
+    <p class="cn-note cn-range">
+        Availability, from the Splynx ping (one check about every 3 minutes, collected by this add-on):
+        {% for key, r in ranges %}{% if key == range %}<b>{{ r.label }}</b>{% else %}<a href="?customer_id={{ n.customer.id }}&amp;range={{ key }}">{{ r.label }}</a>{% endif %}{% endfor %}
+        <span class="cn-legend"><i style="background:#27ae60"></i>good<i style="background:#c0392b"></i>down<i style="background:#e67e22"></i>unstable<i style="background:#e5e7e9"></i>no data</span>
+        <span class="cn-src">Each mark is {{ range == '24h' ? '15 minutes' : '2 hours' }}; point at one to see its time and checks.</span>
+        {% if not history.ready %}<br><span class="text-warning">{{ history.note }}</span>{% endif %}
+    </p>
+
+    <div class="scrollable-x splynx-table-wrap">
+        <table class="table table-striped table-bordered splynx-table">
+            <thead>
+            <tr>
+                <th class="cn-status">Status</th>
+                <th class="cn-avail" data-tip="Ping history of the device: Splynx pings it about every 3 minutes, this add-on stores each result.&#10;Green = good, red = down, orange = some pings lost, grey = no data.">Availability</th>
+                <th>Description</th>
+                <th data-tip="IP of the Hardware device, MAC below.&#10;A linked IP opens the device in the browser (Direct access in Edit).">IP / MAC</th>
+                <th>Service</th>
+                <th data-tip="Model, upstream device below: click it to open that device in Splynx.">Model / Upstream</th>
+                <th>Items</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for r in n.rows %}
+                <tr>
+                    <td class="cn-status">
+                        <span class="label {{ badge[r.status.code] }}" data-tip="{{ r.status.label }}{% if r.status.since %}&#10;Last check {{ r.status.since|date('d.m.Y H:i') }}{% endif %}">{{ r.status.label }}</span>
+                    </td>
+                    <td class="cn-avail">{{ m.bar(history.bars[r.deviceId] ?? null, stateLabel, history.ticks) }}{% if r.deviceId %}<button type="button" class="cn-chart-btn" data-device="{{ r.deviceId }}" title="Ping chart, last 7 days">Chart</button>{% endif %}</td>
+                    <td>{{ m.acct(n, r.account) }} {{ r.description.text ?: '—' }}{% if r.description.source %}<span class="cn-src">name from {{ r.description.source }}</span>{% endif %}</td>
+                    {% set lk = links[r.deviceId] ?? null %}
+                    <td class="cn-mono">
+                        <div class="cn-line">{% if lk %}<a href="{{ lk }}" target="_blank" rel="noopener noreferrer" title="Open {{ lk }}">{{ r.ip }}</a>{% else %}{{ r.ip ?: '—' }}{% endif %}{% if r.ip %}<button type="button" class="cn-copy" data-copy="{{ r.ip }}" title="Copy IP">⧉</button>{% endif %}</div>
+                        <div class="cn-src cn-line">{{ r.mac ?: 'no MAC' }}{% if r.mac %}<button type="button" class="cn-copy" data-copy="{{ r.mac }}" title="Copy MAC">⧉</button>{% endif %}</div>
+                    </td>
+                    <td>
+                        {% if r.service %}{{ r.service.login }}<span class="cn-src">{{ r.service.description }}{% if r.service.matchedBy is defined and r.service.matchedBy == 'mac' %} · matched by MAC{% endif %}</span>
+                        {% elseif r.ip %}<span class="cn-nosvc"><span class="text-warning">Not in any service</span><span class="cn-src">IP is outside this account's service addresses</span></span>
+                        {% else %}<span class="cn-nosvc">—</span>{% endif %}
+                        {% if r.deviceId %}<span class="cn-src cn-session" data-dev="{{ r.deviceId }}">checking session…</span>{% endif %}
+                    </td>
+                    <td>{{ r.model ?: '—' }}
+                        <span class="cn-src">{% if r.parent %}<a target="_blank" rel="noopener" href="/admin/networking/monitoring/view?id={{ r.parent.id }}" title="Open the upstream device in Splynx">↑ {{ r.parent.title }} <span class="cn-mono">{{ r.parent.ip }}</span></a>{% else %}no upstream{% endif %}</span>
+                    </td>
+                    <td>
+                        {% if r.deviceId %}<a target="_top" href="/admin/networking/monitoring/view?id={{ r.deviceId }}">Hardware</a> · {% endif %}
+                        <a target="_top" href="/admin/inventory/items" title="Splynx has no page per item: opens the Items list">Item #{{ r.itemId }}</a>
+                        {% if r.deviceMissing %}<span class="cn-src text-danger">Linked Hardware not readable</span>{% endif %}
+                    </td>
+                    <td>{% if not writeRefusal %}<a href="#" class="cn-edit" data-item="{{ r.itemId }}" data-description="{{ r.description.text }}" data-mac="{{ r.mac }}" data-parent="{{ r.parentId }}" data-ping="{{ r.status.code == 'off' ? 0 : 1 }}" data-hw="{{ r.deviceId }}" data-access="{{ schemes[r.deviceId] ?? '' }}">Edit</a>{% endif %}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="text-muted">No inventory items are assigned to this customer.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% for note in n.notes %}<p class="cn-note">{{ note }}</p>{% endfor %}
+
+    <h4>Addresses without a device<span class="cn-info" data-tip="IP addresses given to this customer (on its services, or booked for it in IPAM) that no device in the table above uses.&#10;Often the customer's own router that is not entered as a device, or an address left from removed equipment.">i</span></h4>
+    {% if n.unmatchedIps %}
+        <table class="table table-bordered splynx-table cn-compact">
+            <tr><th>IP</th><th>IPAM network</th><th>Where it is set</th><th data-tip="The address's name in IPAM (Networking → IPv4 networks). Edit sets it, e.g. &quot;Customer router&quot;.">Title</th><th></th></tr>
+            {% for u in n.unmatchedIps %}
+                <tr>
+                    <td class="cn-mono">{{ u.ip }}<button type="button" class="cn-copy" data-copy="{{ u.ip }}" title="Copy IP">⧉</button></td>
+                    <td>{% if u.ipam %}<a target="_top" href="/admin/networking/ipv4/view?id={{ u.ipam.networkId }}" title="Open the network in IPAM">{{ u.ipam.cidr ?: ('network #' ~ u.ipam.networkId) }}</a>{% if u.ipam.network %}<span class="cn-src">{{ u.ipam.network }}</span>{% endif %}{% else %}<span class="text-muted" data-tip="No IPAM network holds this address: add one in Networking → IPv4 networks to book it.">not in IPAM</span>{% endif %}</td>
+                    <td>{{ m.acct(n, u.account) }} {% if u.from starts with 'Service ' %}<a target="_top" href="/admin/customers/view?id={{ u.account }}#services" title="Open the services of this account">{{ u.from }}</a>{% else %}{{ u.from }}{% endif %}</td>
+                    <td class="cn-title" data-ip="{{ u.ip }}" data-title="{{ u.title }}"><span class="cn-title-text">{{ u.title ?: '—' }}</span></td>
+                    <td>{% if u.ipam and not writeRefusal %}<a href="#" class="cn-title-btn" data-ip="{{ u.ip }}" title="Edit the IPAM title">Edit</a>{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}<p class="text-muted">None.</p>{% endif %}
+
+    <h4>Possible matches (not confirmed)<span class="cn-info" data-tip="Hardware devices whose IP is inside this customer's addresses but that are not linked to any of its inventory items.&#10;Matched by IP only: check before trusting. If one is the customer's, link it to an item and it moves to the table above.">i</span></h4>
+    {% if n.possible %}
+        <table class="table table-bordered splynx-table">
+            <tr><th class="cn-status">Status</th><th class="cn-avail">Availability</th><th>Device</th><th>IP</th><th>Why</th><th>Hardware</th><th></th></tr>
+            {% for p in n.possible %}
+                <tr>
+                    <td class="cn-status"><span class="label {{ badge[p.status.code] }}">{{ p.status.label }}</span></td>
+                    <td class="cn-avail">{{ m.bar(history.bars[p.deviceId] ?? null, stateLabel, history.ticks) }}</td>
+                    <td>{{ m.acct(n, p.account) }} {{ p.title }}</td>
+                    <td class="cn-mono">{{ p.ip }}</td>
+                    <td>{{ p.why }}</td>
+                    <td><a target="_top" href="/admin/networking/monitoring/view?id={{ p.deviceId }}">Hardware #{{ p.deviceId }}</a></td>
+                    <td>{% if not writeRefusal %}<a href="#" class="cn-edit" data-item="0" data-description="{{ p.title }}" data-mac="" data-parent="{{ p.parentId ?? 0 }}" data-ping="{{ (p.ping ?? true) ? 1 : 0 }}" data-hw="{{ p.deviceId }}" data-access="{{ schemes[p.deviceId] ?? '' }}">Edit</a>{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}<p class="text-muted">None.</p>{% endif %}
+
+    <h4>Services<span class="cn-info" data-tip="Internet services of this customer and its sub-accounts as Splynx has them: status, the service IP, the networks routed to the service and the MAC on the service.&#10;The tab uses them to tell whether a device IP belongs to this customer and to offer free addresses.">i</span></h4>
+    <table class="table table-bordered splynx-table cn-compact">
+        <tr><th>Service</th><th>Status</th><th data-tip="Online RADIUS session of the service, read from Splynx after the tab has opened.">Session</th><th>IPv4</th><th>Routed networks</th><th>MAC on service</th></tr>
+        {% for s in n.services %}
+            <tr>
+                <td>{{ m.acct(n, s.account) }} <a target="_top" href="/admin/customers/view?id={{ s.account }}#services" title="Open the services of this account (Splynx edits a service in a window there)">{{ s.login }}</a><span class="cn-src">{{ s.description }}</span></td>
+                <td><a target="_top" href="/admin/customers/view?id={{ s.account }}#services" title="Open the services of this account" class="label {{ {'active': 'label-success', 'stopped': 'label-danger', 'blocked': 'label-danger', 'disabled': 'label-default', 'pending': 'label-warning', 'hidden': 'label-default'}[s.status] ?? 'label-default' }}">{{ s.status|capitalize }}</a></td>
+                <td class="cn-svc-session" data-svc="{{ s.id }}"><span class="cn-src">checking…</span></td>
+                <td class="cn-mono cn-svc-ip" data-svc="{{ s.id }}" data-empty="{{ s.ipv4 ? '0' : '1' }}">{{ s.ipv4 ?: '—' }}</td>
+                <td class="cn-mono">{{ s.route ?: '—' }}</td>
+                <td class="cn-mono">{{ s.mac ?: '—' }}</td>
+            </tr>
+        {% else %}<tr><td colspan="6" class="text-muted">No internet services.</td></tr>{% endfor %}
+    </table>
+</div>
+<script type="application/json" id="cn-data">{{ {
+    customerId: n.customer.id,
+    version: version,
+    fromCache: fromCache,
+    csrfParam: csrfParam,
+    csrfToken: csrfToken,
+    upstream: upstream
+}|json_encode|raw }}</script>
+<div id="cn-tip"></div>
+<div id="cn-sess-modal" hidden><div class="box" role="dialog" aria-labelledby="cn-sess-title">
+    <h4 id="cn-sess-title">View online session</h4>
+    <table id="cn-sess-table"></table>
+    <div class="foot"><a id="cn-sess-stats" class="btn btn-default btn-sm" target="_top" href="#">Open Statistics</a> <button type="button" class="btn btn-primary btn-sm" id="cn-sess-close">Close</button></div>
+</div></div>
+<script src="/customer-network/js/tips.js?v=2"></script>
+<script src="/customer-network/js/chart.js?v=1"></script>
+<script src="/customer-network/js/refresh.js?v=1"></script>
+<script src="/customer-network/js/sessions.js?v=3"></script>
+{% if not writeRefusal %}<script src="/customer-network/js/network.js?v=9"></script>{% endif %}
+{% endautoescape %}

@@ -1,0 +1,2 @@
+# Customer Network add-on: ping history for the Devices tab (reads Hardware via the Splynx API, writes runtime/ping-history.sqlite).
+* * * * * splynx cd /var/www/splynx/addons/splynx-addon-customer-network && /usr/bin/php yii history/collect >/dev/null 2>>runtime/logs/collect.err

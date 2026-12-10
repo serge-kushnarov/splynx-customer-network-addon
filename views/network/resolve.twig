@@ -1,0 +1,22 @@
+{% autoescape 'html' %}
+<div class="panel-body">
+    <p id="cn-resolve" class="text-muted">Loading the customer…</p>
+</div>
+<script>
+(function () {
+    // Splynx renders the tab as a same-origin iframe; read the customer id from the card URL.
+    var id = null;
+    try {
+        id = new URL(window.parent.location.href).searchParams.get('id');
+    } catch (e) { id = null; }
+    if (id && /^\d+$/.test(id)) {
+        var q = new URLSearchParams(window.location.search);
+        q.set('customer_id', id);
+        window.location.replace(window.location.pathname + '?' + q.toString());
+    } else {
+        document.getElementById('cn-resolve').textContent =
+            'Open this tab from a customer card: the customer id was not passed (query: {{ query|e('js') }}).';
+    }
+})();
+</script>
+{% endautoescape %}

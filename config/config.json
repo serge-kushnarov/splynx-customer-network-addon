@@ -1,0 +1,100 @@
+{
+    "path": "splynx_addon_customer_network",
+    "translate": false,
+    "blocks": {
+        "api": {
+            "title": "API settings",
+            "items": {
+                "api_domain": {
+                    "title": "API domain",
+                    "type": "uri",
+                    "tooltip": {
+                        "content": "Address at which the add-on calls the Splynx API of this server. Use the server's own local address (e.g. http://127.0.0.1/ or its LAN IP), not the public URL, so calls do not go out and back through the internet.",
+                        "width": 320
+                    }
+                },
+                "api_key": {
+                    "title": "API key",
+                    "description": "API key",
+                    "tooltip": {
+                        "content": "Key of the add-on's own API key: Administration → API keys → Customer Network. The permissions of that key decide what the tab can read and change (customers, services, inventory, Hardware, IPAM, online sessions).",
+                        "width": 320
+                    }
+                },
+                "api_secret": {
+                    "title": "API secret",
+                    "description": "API secret",
+                    "tooltip": {
+                        "content": "Secret of the same API key. Keep it private; if it leaks, make a new secret in Administration → API keys and paste it here.",
+                        "width": 320
+                    }
+                }
+            }
+        },
+        "defaults": {
+            "title": "New devices (CPE & Network tab). Until all ids and roles are set, the tab is read-only.",
+            "items": {
+                "default_product_id": {
+                    "title": "Inventory product for new devices (id)",
+                    "description": "Inventory → Products. Used when the form does not pick one.",
+                    "type": "integer",
+                    "tooltip": {
+                        "content": "Inventory product given to a new item when a device is added without picking a free item from stock or a product in the form, e.g. a generic CPE product. The id is in Inventory → Products.",
+                        "width": 320
+                    }
+                },
+                "stock_new_id": {
+                    "title": "Stock where new items are created (id)",
+                    "type": "integer",
+                    "tooltip": {
+                        "content": "Stock (warehouse) in which the tab creates a new inventory item for a device that was not taken from stock. The id is in Inventory → Stocks.",
+                        "width": 320
+                    }
+                },
+                "stock_customer_id": {
+                    "title": "Stock for items on a customer (id)",
+                    "description": "Splynx moves assigned items to the customer premises stock.",
+                    "type": "integer",
+                    "tooltip": {
+                        "content": "Stock to which an item is moved when the tab assigns it to a customer, normally the customer premises stock. The id is in Inventory → Stocks.",
+                        "width": 320
+                    }
+                },
+                "hardware_type_id": {
+                    "title": "Hardware type (id)",
+                    "description": "Config → Networking → Hardware types, usually CPE.",
+                    "type": "integer",
+                    "tooltip": {
+                        "content": "Type given to the Hardware record (Networking → Hardware) that the tab creates for each new device. The id is in Config → Networking → Hardware types; usually the type CPE.",
+                        "width": 320
+                    }
+                },
+                "hardware_group_id": {
+                    "title": "Hardware group (id)",
+                    "type": "integer",
+                    "tooltip": {
+                        "content": "Monitoring group given to each new Hardware record; Splynx uses groups to sort and filter monitored devices. The id is in Config → Networking → Monitoring groups.",
+                        "width": 320
+                    }
+                },
+                "hardware_vendor_id": {
+                    "title": "Hardware vendor (id)",
+                    "description": "Config → Networking → Vendors.",
+                    "type": "integer",
+                    "tooltip": {
+                        "content": "Vendor (producer) given to each new Hardware record. The id is in Config → Networking → Vendors.",
+                        "width": 320
+                    }
+                },
+                "write_roles": {
+                    "title": "Admin roles that may add and edit devices",
+                    "description": "Comma-separated Splynx role names, e.g. super-administrator, administrator, engineer. Empty = nobody: the tab stays read-only.",
+                    "tooltip": {
+                        "content": "Admin roles that may add and edit devices, set IPAM titles and use Direct access settings in the tab. Everyone else sees the tab read-only. Role names as in Administration → Roles, comma-separated. Empty = nobody can change anything.",
+                        "width": 320
+                    }
+                }
+            }
+        }
+    }
+}

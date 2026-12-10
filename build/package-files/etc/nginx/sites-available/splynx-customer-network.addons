@@ -1,0 +1,4 @@
+location /customer-network
+{
+        try_files $uri $uri/ /customer-network/index.php?$args;
+}

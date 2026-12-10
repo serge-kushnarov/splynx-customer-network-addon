@@ -1,0 +1,10 @@
+{
+    "name": "splynx-addons/customer-network",
+    "description": "Splynx add-on: CPE & Network tab in the customer card - devices, ping history, IPs, services and online sessions in one grid",
+    "type": "project",
+    "license": "MIT",
+    "require": {},
+    "config": {
+        "sort-packages": true
+    }
+}
