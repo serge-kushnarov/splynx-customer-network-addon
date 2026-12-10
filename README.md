@@ -1,5 +1,14 @@
 # Splynx Customer Network Add-on
 
+[![Splynx 6.0+](https://img.shields.io/badge/Splynx-6.0%2B-1f6feb)](https://splynx.com)
+[![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white)](#dependencies)
+[![Yii2](https://img.shields.io/badge/Yii2-add--on%20base-0073bb)](#how-it-works)
+[![No Composer dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](#dependencies)
+[![One-script install](https://img.shields.io/badge/install-one%20script-success)](#installation)
+[![Status: prototype](https://img.shields.io/badge/status-prototype-orange)](#splynx-customer-network-add-on)
+[![License: MIT](https://img.shields.io/github/license/serge-kushnarov/splynx-customer-network-addon)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/serge-kushnarov/splynx-customer-network-addon)](https://github.com/serge-kushnarov/splynx-customer-network-addon/commits/main)
+
 **One tab in the Splynx customer card that shows every device the customer has on your network:
 status, ping history, IP and MAC, the service it belongs to, its upstream, and the online RADIUS session.**
 
