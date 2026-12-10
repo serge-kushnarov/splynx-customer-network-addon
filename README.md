@@ -31,6 +31,7 @@ technician can add a new CPE in one form: stock item, Hardware record, IPAM book
 - [Screenshots](#screenshots)
 - [Dependencies](#dependencies)
 - [Installation](#installation)
+  - [Installation with an AI assistant](#installation-with-an-ai-assistant)
 - [Updating](#updating)
 - [Uninstalling](#uninstalling)
 - [Troubleshooting](#troubleshooting)
@@ -151,9 +152,9 @@ so a missing item never blocks the installation: add it in Splynx and run `./yii
 
 One script does the whole installation: [`install.sh`](install.sh). Every step is safe to repeat.
 
-### Step 1. Get the code onto the Splynx server
+Installing with an AI assistant? See [Installation with an AI assistant](#installation-with-an-ai-assistant).
 
-The repository is private, so clone it with a GitHub token or a deploy key:
+### Step 1. Get the code onto the Splynx server
 
 ```bash
 sudo git clone https://github.com/serge-kushnarov/splynx-customer-network-addon.git /opt/splynx-customer-network-addon
@@ -236,6 +237,25 @@ Edit**; every field has an **i** hint. You can change them there at any time, or
 again in the add-on folder (`sudo -u splynx ./yii setup/configure`; preview with `--dryRun=1`).
 
 To rename the tab: Config → Modules list → Customer Network → Edit entry points → Title. Updates do not overwrite it.
+
+### Installation with an AI assistant
+
+If you install with an AI coding assistant (Claude Code, Codex, Cursor or similar) that can reach the Splynx server
+over SSH, give it the handoff [docs/AI_INSTALL_HANDOFF.md](docs/AI_INSTALL_HANDOFF.md). It tells the assistant the
+order of the steps, what to ask you before each change, and what it must never touch: the add-on's API key and
+secret, Splynx's own nginx site and the Splynx database.
+
+Paste this prompt to the assistant:
+
+```text
+Install the Splynx Customer Network add-on on my Splynx server.
+Read and follow this handoff exactly:
+https://github.com/serge-kushnarov/splynx-customer-network-addon/blob/main/docs/AI_INSTALL_HANDOFF.md
+Start with the questions in its section 3. Ask me before every command that changes the server,
+never show me or copy the API key or secret, and finish with the report from its section 8.
+```
+
+For an update, replace the first line with *Update the Splynx Customer Network add-on on my Splynx server.*
 
 ## Updating
 
