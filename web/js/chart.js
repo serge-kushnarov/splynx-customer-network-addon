@@ -19,8 +19,8 @@
         var svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none'});
         [0, 50, 100].forEach(function (p) {
             var y = T + plotH * (1 - p / 100);
-            el('line', {x1: L, x2: W - 4, y1: y, y2: y, stroke: '#e5e7e9'}, svg);
-            el('text', {x: L - 4, y: y + 3, 'text-anchor': 'end', 'font-size': 10, fill: '#8a8f98'}, svg).textContent = p + '%';
+            el('line', {x1: L, x2: W - 4, y1: y, y2: y, 'class': 'grid'}, svg);
+            el('text', {x: L - 4, y: y + 3, 'text-anchor': 'end', 'font-size': 10}, svg).textContent = p + '%';
         });
         var bw = plotW / hours.length;
         var total = 0, good = 0;
@@ -29,18 +29,18 @@
             var d = new Date(h.from * 1000);
             var label = pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':00–' + pad((d.getHours() + 1) % 24) + ':00';
             var g = el('g', {'data-tip': label + '\n' + (n ? h.up + ' of ' + n + ' checks good (' + Math.round(100 * h.up / n) + '%)' : 'no checks')}, svg);
-            el('rect', {x: x, y: T, width: bw, height: plotH, fill: 'transparent'}, g);
+            el('rect', {x: x, y: T, width: bw, height: plotH, 'class': 'hit'}, g);
             if (!n) {
-                el('rect', {x: x + 0.5, y: T + plotH - 2, width: Math.max(bw - 1, 0.5), height: 2, fill: '#d5d8dc'}, g);
+                el('rect', {x: x + 0.5, y: T + plotH - 2, width: Math.max(bw - 1, 0.5), height: 2, 'class': 'none'}, g);
             } else {
                 total += n; good += h.up;
                 var upH = plotH * h.up / n;
-                if (h.down) { el('rect', {x: x + 0.5, y: T, width: Math.max(bw - 1, 0.5), height: plotH - upH, fill: '#c0392b'}, g); }
-                if (h.up) { el('rect', {x: x + 0.5, y: T + plotH - upH, width: Math.max(bw - 1, 0.5), height: upH, fill: h.down ? '#e67e22' : '#27ae60'}, g); }
+                if (h.down) { el('rect', {x: x + 0.5, y: T, width: Math.max(bw - 1, 0.5), height: plotH - upH, 'class': 'lost'}, g); }
+                if (h.up) { el('rect', {x: x + 0.5, y: T + plotH - upH, width: Math.max(bw - 1, 0.5), height: upH, 'class': h.down ? 'part' : 'up'}, g); }
             }
             if (d.getHours() === 0) {
-                el('line', {x1: x, x2: x, y1: T, y2: T + plotH + 4, stroke: '#b3b6b7'}, svg);
-                el('text', {x: x + 3, y: H - 6, 'font-size': 10, fill: '#8a8f98'}, svg).textContent = pad(d.getDate()) + '.' + pad(d.getMonth() + 1);
+                el('line', {x1: x, x2: x, y1: T, y2: T + plotH + 4, 'class': 'day'}, svg);
+                el('text', {x: x + 3, y: H - 6, 'font-size': 10}, svg).textContent = pad(d.getDate()) + '.' + pad(d.getMonth() + 1);
             }
         });
         box.innerHTML = '';

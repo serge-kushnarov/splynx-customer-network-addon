@@ -2,57 +2,6 @@
 {% set badge = {'up': 'label-success', 'down': 'label-danger', 'stale': 'label-warning', 'unknown': 'label-default', 'off': 'label-default', 'none': 'label-default'} %}
 {% macro acct(n, id) %}{% if id != n.customer.id %}<a class="label label-info" target="_top" href="/admin/customers/view?id={{ id }}" title="Sub-account: open its card">{{ n.accounts[id].login }}</a>{% endif %}{% endmacro %}
 {% import _self as m %}
-<style>
-    .cn-wrap { padding: 8px 12px; }
-    .cn-src { color: #8a8f98; font-size: 11px; display: block; }
-    .cn-scheme { font-size: 11px; }
-    .cn-note { color: #8a8f98; font-size: 12px; margin: 4px 0 12px; }
-    .cn-mono { font-family: Menlo, Consolas, monospace; font-size: 12px; }
-    .cn-wrap h4 { margin: 18px 0 6px; font-size: 14px; }
-    .cn-toolbar { margin: 0 0 10px; }
-    .cn-panel h4 { margin-top: 0; }
-    .cn-msg { margin-top: 8px; font-size: 12px; }
-    .cn-msg .err { color: #c0392b; } .cn-msg .warn { color: #b9770e; } .cn-msg .ok { color: #1e8449; }
-    .cn-avail { min-width: 330px; }
-    .cn-status { text-align: center; vertical-align: middle !important; white-space: nowrap; }
-    .cn-status .cn-src { text-align: center; }
-    .cn-bar { display: flex; gap: 1px; height: 16px; width: 320px; }
-    .cn-bar i { flex: 1 1 0; border-radius: 1px; background: #e5e7e9; cursor: default; }
-    .cn-bar i:hover { outline: 1px solid #34495e; }
-    .cn-scale { position: relative; width: 320px; height: 16px; border-top: 1px solid #d5d8dc; margin-top: 2px; }
-    .cn-scale span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: #8a8f98; line-height: 14px; }
-    .cn-scale span::before { content: ''; position: absolute; left: 50%; top: -4px; height: 4px; border-left: 1px solid #b3b6b7; }
-    #cn-tip { position: fixed; z-index: 1000; pointer-events: none; background: #2c3e50; color: #fff; font-size: 12px; line-height: 1.4;
-        padding: 6px 8px; border-radius: 4px; max-width: 280px; box-shadow: 0 2px 6px rgba(0,0,0,.25); display: none; white-space: pre-line; }
-    .cn-bar i.s-up { background: #27ae60; } .cn-bar i.s-down { background: #c0392b; } .cn-bar i.s-partial { background: #e67e22; }
-    .cn-legend i { display: inline-block; width: 8px; height: 10px; border-radius: 1px; margin: 0 3px 0 8px; vertical-align: -1px; }
-    .cn-range a, .cn-range b { margin-left: 6px; }
-    .cn-copy { border: 0; background: none; padding: 0 2px; margin-left: 2px; color: #8a8f98; cursor: pointer; font-size: 12px; line-height: 1; }
-    .cn-copy:hover { color: #2c3e50; } .cn-copy.done { color: #27ae60; }
-    .cn-on { color: #27ae60; } .cn-off { color: #8a8f98; }
-    .cn-sess-btn { border: 1px solid #d0d5dd; background: #fff; border-radius: 3px; padding: 0 6px; margin-left: 6px; font-size: 11px; line-height: 16px; cursor: pointer; }
-    #cn-sess-modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-start; justify-content: center; z-index: 1000; padding-top: 40px; }
-    #cn-sess-modal[hidden] { display: none; }
-    #cn-sess-modal .box { background: #fff; border-radius: 6px; width: 460px; max-width: 95%; max-height: 85vh; overflow: auto; padding: 16px 20px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
-    #cn-sess-modal h4 { margin: 0 0 10px; } #cn-sess-modal table { width: 100%; font-size: 12px; }
-    #cn-sess-modal td { padding: 4px 6px; border-bottom: 1px solid #eef0f3; } #cn-sess-modal td:first-child { color: #6b7280; width: 40%; }
-    #cn-sess-modal .foot { text-align: right; margin-top: 12px; }
-    .cn-line { white-space: nowrap; }
-    .cn-info { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid #8a8f98; color: #8a8f98;
-        font: italic bold 11px/14px Georgia, serif; text-align: center; cursor: pointer; margin-left: 6px; vertical-align: 1px; user-select: none; }
-    .cn-info:hover { color: #2c3e50; border-color: #2c3e50; }
-    .cn-status .label { cursor: pointer; }
-    .cn-chart-btn { border: 1px solid #d5d8dc; background: #fff; border-radius: 3px; padding: 0 5px; font-size: 11px; color: #34495e; cursor: pointer; margin-top: 2px; }
-    .cn-chart-btn:hover, .cn-chart-btn.on { background: #ecf0f1; }
-    .cn-chart-row td { background: #fbfcfc !important; }
-    .cn-compact { width: auto !important; min-width: 0; }
-    .cn-compact td, .cn-compact th { padding: 5px 10px !important; white-space: nowrap; }
-    .cn-pen { border: 0; background: none; color: #8a8f98; cursor: pointer; padding: 0 3px; font-size: 12px; }
-    .cn-pen:hover { color: #2c3e50; }
-    .cn-title-edit input { width: 220px; display: inline-block; height: 24px; padding: 2px 6px; font-size: 12px; }
-    .cn-title-edit .btn { padding: 1px 8px; font-size: 12px; }
-    .cn-chart svg { width: 100%; max-width: 980px; height: 160px; display: block; }
-</style>
 {% set stateLabel = {'up': 'Good: every ping answered', 'down': 'Down: no ping answered', 'partial': 'Unstable: some pings lost', 'none': 'No data: not pinged in this period'} %}
 {% macro bar(h, stateLabel, ticks) %}
     {% if h %}
@@ -149,7 +98,7 @@
     <p class="cn-note cn-range">
         Availability, from the Splynx ping (one check about every 3 minutes, collected by this add-on):
         {% for key, r in ranges %}{% if key == range %}<b>{{ r.label }}</b>{% else %}<a href="?customer_id={{ n.customer.id }}&amp;range={{ key }}">{{ r.label }}</a>{% endif %}{% endfor %}
-        <span class="cn-legend"><i style="background:#27ae60"></i>good<i style="background:#c0392b"></i>down<i style="background:#e67e22"></i>unstable<i style="background:#e5e7e9"></i>no data</span>
+        <span class="cn-legend"><i class="s-up"></i>good<i class="s-down"></i>down<i class="s-partial"></i>unstable<i class="s-none"></i>no data</span>
         <span class="cn-src">Each mark is {{ range == '24h' ? '15 minutes' : '2 hours' }}; point at one to see its time and checks.</span>
         {% if not history.ready %}<br><span class="text-warning">{{ history.note }}</span>{% endif %}
     </p>
@@ -209,7 +158,7 @@
     <h4>Addresses without a device<span class="cn-info" data-tip="IP addresses given to this customer (on its services, or booked for it in IPAM) that no device in the table above uses.&#10;Often the customer's own router that is not entered as a device, or an address left from removed equipment.">i</span></h4>
     {% if n.unmatchedIps %}
         <table class="table table-bordered splynx-table cn-compact">
-            <tr><th>IP</th><th>IPAM network</th><th>Where it is set</th><th data-tip="The address's name in IPAM (Networking → IPv4 networks). Edit sets it, e.g. &quot;Customer router&quot;.">Title</th><th></th></tr>
+            <thead><tr><th>IP</th><th>IPAM network</th><th>Where it is set</th><th data-tip="The address's name in IPAM (Networking → IPv4 networks). Edit sets it, e.g. &quot;Customer router&quot;.">Title</th><th></th></tr></thead>
             {% for u in n.unmatchedIps %}
                 <tr>
                     <td class="cn-mono">{{ u.ip }}<button type="button" class="cn-copy" data-copy="{{ u.ip }}" title="Copy IP">⧉</button></td>
@@ -225,7 +174,7 @@
     <h4>Possible matches (not confirmed)<span class="cn-info" data-tip="Hardware devices whose IP is inside this customer's addresses but that are not linked to any of its inventory items.&#10;Matched by IP only: check before trusting. If one is the customer's, link it to an item and it moves to the table above.">i</span></h4>
     {% if n.possible %}
         <table class="table table-bordered splynx-table">
-            <tr><th class="cn-status">Status</th><th class="cn-avail">Availability</th><th>Device</th><th>IP</th><th>Why</th><th>Hardware</th><th></th></tr>
+            <thead><tr><th class="cn-status">Status</th><th class="cn-avail">Availability</th><th>Device</th><th>IP</th><th>Why</th><th>Hardware</th><th></th></tr></thead>
             {% for p in n.possible %}
                 <tr>
                     <td class="cn-status"><span class="label {{ badge[p.status.code] }}">{{ p.status.label }}</span></td>
@@ -242,7 +191,7 @@
 
     <h4>Services<span class="cn-info" data-tip="Internet services of this customer and its sub-accounts as Splynx has them: status, the service IP, the networks routed to the service and the MAC on the service.&#10;The tab uses them to tell whether a device IP belongs to this customer and to offer free addresses.">i</span></h4>
     <table class="table table-bordered splynx-table cn-compact">
-        <tr><th>Service</th><th>Status</th><th data-tip="Online RADIUS session of the service, read from Splynx after the tab has opened.">Session</th><th>IPv4</th><th>Routed networks</th><th>MAC on service</th></tr>
+        <thead><tr><th>Service</th><th>Status</th><th data-tip="Online RADIUS session of the service, read from Splynx after the tab has opened.">Session</th><th>IPv4</th><th>Routed networks</th><th>MAC on service</th></tr></thead>
         {% for s in n.services %}
             <tr>
                 <td>{{ m.acct(n, s.account) }} <a target="_top" href="/admin/customers/view?id={{ s.account }}#services" title="Open the services of this account (Splynx edits a service in a window there)">{{ s.login }}</a><span class="cn-src">{{ s.description }}</span></td>
@@ -270,8 +219,8 @@
     <div class="foot"><a id="cn-sess-stats" class="btn btn-default btn-sm" target="_top" href="#">Open Statistics</a> <button type="button" class="btn btn-primary btn-sm" id="cn-sess-close">Close</button></div>
 </div></div>
 <script src="/customer-network/js/tips.js?v=2"></script>
-<script src="/customer-network/js/chart.js?v=1"></script>
+<script src="/customer-network/js/chart.js?v=2"></script>
 <script src="/customer-network/js/refresh.js?v=1"></script>
 <script src="/customer-network/js/sessions.js?v=3"></script>
-{% if not writeRefusal %}<script src="/customer-network/js/network.js?v=9"></script>{% endif %}
+{% if not writeRefusal %}<script src="/customer-network/js/network.js?v=10"></script>{% endif %}
 {% endautoescape %}

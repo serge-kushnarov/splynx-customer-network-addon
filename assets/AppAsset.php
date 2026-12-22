@@ -10,6 +10,8 @@ use yii\web\YiiAsset;
 
 /**
  * Class AppAsset
+ * HelperAsset brings the Splynx look for both themes and theme-sync.js, which reads the theme once on load;
+ * theme-bridge.js follows a later switch in the open Splynx page.
  * @package app\assets
  */
 class AppAsset extends AssetBundle
@@ -21,13 +23,14 @@ class AppAsset extends AssetBundle
      * @var string[]
      */
     public $css = [
-        'css/site.css',
+        'css/site.css?v=2',
     ];
 
     /**
      * @var string[]
      */
     public $js = [
+        'js/theme-bridge.js?v=1',
     ];
 
     /**

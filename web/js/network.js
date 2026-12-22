@@ -219,12 +219,13 @@
         var table = document.createElement('table');
         table.className = 'table table-bordered splynx-table';
         table.style.marginTop = '8px';
-        var head = table.insertRow();
+        var head = table.createTHead().insertRow();
+        var body = table.createTBody();
         ['#', 'Description', 'MAC', 'IP', 'Upstream', 'Check / result'].forEach(function (h) {
             var th = document.createElement('th'); th.textContent = h; head.appendChild(th);
         });
         parsed.forEach(function (p, i) {
-            var tr = table.insertRow();
+            var tr = body.insertRow();
             [String(i + 1), p.description, p.mac, p.ip, p.upstream || '—'].forEach(function (v) { tr.insertCell().textContent = v; });
             var cell = tr.insertCell();
             var r = results[i] || {};

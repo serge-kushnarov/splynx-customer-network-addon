@@ -1,0 +1,75 @@
+/* Styles of the CPE & Network tab. Colours only as var(--token) from the Splynx helper CSS (redesign4_0.css, and
+ * dark-theme.css for html[data-bs-theme="dark"]), so the tab follows the Splynx theme. No literal colours here. */
+:root {
+    /* Splynx status colours are made for fills; as small text they are mixed with the text colour to stay readable. */
+    --cn-danger-text: color-mix(in srgb, var(--danger) 75%, var(--text));
+    --cn-warning-text: color-mix(in srgb, var(--warning) 50%, var(--text));
+    --cn-success-text: color-mix(in srgb, var(--success) 55%, var(--text));
+    --cn-shade: rgba(var(--bs-body-color-rgb), .35);
+    --cn-box: var(--surface-0);
+}
+html[data-bs-theme="dark"] { --cn-shade: rgba(var(--bs-body-bg-rgb), .7); --cn-box: var(--surface-1); }
+
+.cn-wrap { padding: 8px 12px; }
+.cn-src { color: var(--text-muted); font-size: 11px; display: block; }
+.cn-scheme { font-size: 11px; }
+.cn-wrap p.cn-note { color: var(--text-muted); font-size: 12px; margin: 4px 0 12px; }
+.cn-mono { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+.cn-wrap h4 { margin: 18px 0 6px; font-size: 14px; }
+.cn-toolbar { margin: 0 0 10px; }
+.cn-panel h4 { margin-top: 0; }
+.cn-msg { margin-top: 8px; font-size: 12px; }
+.cn-msg .err, .cn-wrap .text-danger { color: var(--cn-danger-text); }
+.cn-msg .warn, .cn-wrap .text-warning { color: var(--cn-warning-text); }
+.cn-msg .ok { color: var(--cn-success-text); }
+.cn-avail { min-width: 330px; }
+.cn-status { text-align: center; vertical-align: middle !important; white-space: nowrap; }
+.cn-status .cn-src { text-align: center; }
+.cn-bar { display: flex; gap: 1px; height: 16px; width: 320px; }
+.cn-bar i { flex: 1 1 0; border-radius: 1px; background: var(--surface-3); cursor: default; }
+.cn-bar i:hover { outline: 1px solid var(--text); }
+.cn-scale { position: relative; width: 320px; height: 16px; border-top: 1px solid var(--surface-3); margin-top: 2px; }
+.cn-scale span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: var(--text-muted); line-height: 14px; }
+.cn-scale span::before { content: ''; position: absolute; left: 50%; top: -4px; height: 4px; border-left: 1px solid var(--text-muted); }
+#cn-tip { position: fixed; z-index: 1000; pointer-events: none; background: var(--dark); color: var(--surface-0); font-size: 12px; line-height: 1.4;
+    padding: 6px 8px; border-radius: 4px; max-width: 280px; box-shadow: 0 2px 6px var(--cn-shade); display: none; white-space: pre-line; }
+.cn-bar i.s-up, .cn-legend i.s-up { background: var(--success); }
+.cn-bar i.s-down, .cn-legend i.s-down { background: var(--danger); }
+.cn-bar i.s-partial, .cn-legend i.s-partial { background: var(--orange); }
+.cn-legend i.s-none { background: var(--surface-3); }
+.cn-legend i { display: inline-block; width: 8px; height: 10px; border-radius: 1px; margin: 0 3px 0 8px; vertical-align: -1px; }
+.cn-range a, .cn-range b { margin-left: 6px; }
+.cn-copy { border: 0; background: none; padding: 0 2px; margin-left: 2px; color: var(--text-muted); cursor: pointer; font-size: 12px; line-height: 1; }
+.cn-copy:hover { color: var(--text); } .cn-copy.done { color: var(--cn-success-text); }
+.cn-on { color: var(--success); } .cn-off { color: var(--text-muted); }
+.cn-sess-btn { border: 1px solid var(--surface-3); background: var(--surface-0); color: var(--text); border-radius: 3px; padding: 0 6px; margin-left: 6px; font-size: 11px; line-height: 16px; cursor: pointer; }
+#cn-sess-modal { position: fixed; inset: 0; background: var(--cn-shade); display: flex; align-items: flex-start; justify-content: center; z-index: 1000; padding-top: 40px; }
+#cn-sess-modal[hidden] { display: none; }
+#cn-sess-modal .box { background: var(--cn-box); color: var(--text); border: 1px solid var(--surface-3); border-radius: 6px; width: 460px; max-width: 95%; max-height: 85vh; overflow: auto; padding: 16px 20px; box-shadow: 0 8px 30px var(--cn-shade); }
+#cn-sess-modal h4 { margin: 0 0 10px; } #cn-sess-modal table { width: 100%; font-size: 12px; }
+#cn-sess-modal td { padding: 4px 6px; border-bottom: 1px solid var(--surface-3); } #cn-sess-modal td:first-child { color: var(--text-muted); width: 40%; }
+#cn-sess-modal .foot { text-align: right; margin-top: 12px; }
+.cn-line { white-space: nowrap; }
+.cn-info { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--text-muted); color: var(--text-muted);
+    font: italic bold 11px/14px Georgia, serif; text-align: center; cursor: pointer; margin-left: 6px; vertical-align: 1px; user-select: none; }
+.cn-info:hover { color: var(--text); border-color: var(--text); }
+.cn-status .label { cursor: pointer; }
+.cn-chart-btn { border: 1px solid var(--surface-3); background: var(--surface-0); border-radius: 3px; padding: 0 5px; font-size: 11px; color: var(--text); cursor: pointer; margin-top: 2px; }
+.cn-chart-btn:hover, .cn-chart-btn.on { background: var(--surface-2); }
+.cn-wrap .table.splynx-table > tbody > tr.cn-chart-row > td { background: var(--surface-1) !important; }
+.cn-compact { width: auto !important; min-width: 0; }
+.cn-compact td, .cn-compact th { padding: 5px 10px !important; white-space: nowrap; }
+.cn-pen { border: 0; background: none; color: var(--text-muted); cursor: pointer; padding: 0 3px; font-size: 12px; }
+.cn-pen:hover { color: var(--text); }
+.cn-title-edit input { width: 220px; display: inline-block; height: 24px; padding: 2px 6px; font-size: 12px; }
+.cn-title-edit .btn { padding: 1px 8px; font-size: 12px; }
+.cn-chart svg { width: 100%; max-width: 980px; height: 160px; display: block; }
+/* Ping chart (chart.js draws SVG; a var() works in CSS, not in an SVG attribute) */
+.cn-chart .grid { stroke: var(--surface-3); }
+.cn-chart .day { stroke: var(--text-faint); }
+.cn-chart text { fill: var(--text-muted); }
+.cn-chart .up { fill: var(--success); }
+.cn-chart .part { fill: var(--orange); }
+.cn-chart .lost { fill: var(--danger); }
+.cn-chart .none { fill: var(--surface-3); }
+.cn-chart .hit { fill: none; pointer-events: all; }
